@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>To-Do List</h1>
+
+        <form method="GET" class="filter-form">
+            <label for="filter_category">View Category:</label>
+            <select name="filter_category" onchange="this.form.submit()">
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <form method="POST" class="add-task-form">
+            <input 
+                type="text" 
+                name="task_description" 
+                placeholder="What needs to be done?" 
+                required
+            >
+            <select name="category_select" id="category-select" required onchange="toggleNewFolderInput()">
+                <option value="" disabled selected>Select Folder</option>
+                {% for cat in categories %}
+                    {% if cat != "All" %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                    {% endif %}
+                {% endfor %}
+                <option value="new_folder">Create New Folder...</option> </select>
+            
+            <input 
+                type="text" 
+                name="new_category_name" 
+                placeholder="Enter new folder name..." 
+                id="new-folder-input"
+                style="display:none;" 
+            >
+            
+            <button type="submit" class="add-btn">Add Task</button>
+        </form>
+
+        <ul class="task-list">
+            {% if tasks %}
+                {% for task in tasks %}
+                    <li class="task-item {% if task.done %}task-completed{% endif %}">
+                        
+                        <form action="{{ url_for('toggle_task', task_id=task.id, filter_category=selected_category) }}" method="POST" class="toggle-form">
+                            <input 
+                                type="checkbox" 
+                                name="done" 
+                                class="task-checkbox"
+                                onchange="this.form.submit()"
+                                {% if task.done %}checked{% endif %}
+                            >
+                        </form>
+                        
+                        <span class="task-category-tag">{{ task.category }}</span>
+                        <span class="task-description">{{ task.description }}</span>
+                        
+                        <form action="{{ url_for('delete_task', task_id=task.id, filter_category=selected_category) }}" method="POST" class="delete-form">
+                            <button type="submit" class="delete-btn">X</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            {% else %}
+                <li class="no-tasks">No tasks in the '{{ selected_category }}' folder!</li>
+            {% endif %}
+        </ul>
+    </div>
+    
+    <script>
+        function toggleNewFolderInput() {
+            const select = document.getElementById('category-select');
+            const input = document.getElementById('new-folder-input');
+            const newOptionSelected = select.value === 'new_folder';
+            
+            if (newOptionSelected) {
+                input.style.display = 'block';
+                input.required = true;
+                select.removeAttribute('required'); 
+            } else {
+                input.style.display = 'none';
+                input.required = false;
+                select.setAttribute('required', 'required');
+            }
+        }
+    </script>
+</body>
+</html>
